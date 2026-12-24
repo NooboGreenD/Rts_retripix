@@ -61,3 +61,25 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: release-assets/*
+          body: |
+            ## Малая вода 1.0.0
+
+            Пиксельная тактика в реальном времени на приливных отмелях.
+            Полностью офлайн: всё — графика, звук, шрифты — в одном файле.
+
+            ### Windows
+
+            | Файл | Назначение |
+            |---|---|
+            | `Malaya-Voda-1.0.0-win-x64.exe` | Установщик, 64-бит (x64) |
+            | `Malaya-Voda-1.0.0-win-ia32.exe` | Установщик, 32-бит (x86) |
+            | `Malaya-Voda-1.0.0-win-x64-portable.exe` | Portable, 64-бит (x64) |
+            | `Malaya-Voda-1.0.0-win-ia32-portable.exe` | Portable, 32-бит (x86) |
+
+            Установщик ставит игру в выбранную папку и создаёт ярлыки;
+            portable запускается без установки. Для обычного ПК берите x64.
+
+            ### Другие ОС
+
+            - macOS: `.dmg` и `.zip` (x64 и arm64)
+            - Linux: `.AppImage` и `.deb` (x64)

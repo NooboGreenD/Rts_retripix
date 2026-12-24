@@ -19,9 +19,11 @@ win:
     - target: nsis
       arch:
         - x64
+        - ia32
     - target: portable
       arch:
         - x64
+        - ia32
   artifactName: Malaya-Voda-${version}-win-${arch}.${ext}
 nsis:
   oneClick: false
