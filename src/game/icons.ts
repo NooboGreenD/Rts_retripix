@@ -29,6 +29,8 @@ const ART = {
   medal: ['XX.....XX', 'XXX...XXX', '.XXX.XXX.', '..XXXXX..', '...ooo...', '..ooooo..', '.oo...oo.', '.oo...oo.', '.oo...oo.', '..ooooo..', '...ooo...'],
   dice: ['.XXXXXXXXX.', 'XX.......XX', 'X.XX...XX.X', 'X.XX...XX.X', 'X.........X', 'X...XXX...X', 'X.........X', 'X.XX...XX.X', 'X.XX...XX.X', 'XX.......XX', '.XXXXXXXXX.'],
   down: ['...XXX...', '...XXX...', '...XXX...', '.XXXXXXX.', '..XXXXX..', '...XXX...', '....X....', 'X.......X', 'X.......X', 'XXXXXXXXX'],
+  up: ['....X....', '...XXX...', '..XXXXX..', '.XXXXXXX.', '...XXX...', '...XXX...', '...XXX...', 'X.......X', 'X.......X', 'XXXXXXXXX'],
+  save: ['XXXXXXXXX', 'X..XXX..X', 'X..XXX..X', 'X..XXX..X', 'XoooooooX', 'XoooooooX', 'XoooooooX', 'XoooooooX', 'XXXXXXXXX'],
   guns: ['............', 'XXXXXXXXXXXX', 'ooXXXXXXXXXX', 'ooXXXX......', '.XXXXX......', '.XX.X.......', '.XX.........'],
   armor: ['XXXXXXXXX', 'XoooXoooX', 'XoooXoooX', 'XoooXoooX', 'XXXXXXXXX', 'XoooXoooX', '.XooXooX.', '..XoXoX..', '...XXX...'],
   boots: ['.XXXX....', '.XXXX....', '.XXXX....', '.oooo....', '.XXXX....', '.XXXXX...', '.XXXXXXX.', '.XXXXXXXX', '.oooooooo'],

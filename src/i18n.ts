@@ -15,6 +15,11 @@ const T = {
   musicOn: ['Включить музыку', 'Turn music on'],
   musicOff: ['Выключить музыку', 'Turn music off'],
   download: ['Скачать игру одним файлом', 'Download the game as one file'],
+  saveFile: ['Сохранить прогресс в файл', 'Save progress to file'],
+  loadFile: ['Загрузить прогресс из файла', 'Load progress from file'],
+  fileSaved: ['Прогресс записан в файл', 'Progress written to file'],
+  fileLoaded: ['Прогресс загружен', 'Progress loaded'],
+  fileBad: ['Не файл сохранения Малой воды', 'Not a Low Water save file'],
   progress: ['Пройдено {0} из {1}. Всего очков {2}', '{0} of {1} won. Total score {2}'],
   close: ['Закрыть', 'Close'],
 

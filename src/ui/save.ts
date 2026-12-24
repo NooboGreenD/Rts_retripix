@@ -3,6 +3,7 @@ import { NO_PERKS, PERK_ORDER, perkCost, type Grade, type Perks } from '../game/
 import { MISSIONS } from '../game/missions';
 import type { Frozen } from '../game/sim';
 import { NEW_DUEL, type Duel } from '../game/skirmish';
+import { open, seal } from '../utils/savecrypt';
 
 export type Rank = 'S' | 'A' | 'B' | 'C';
 export interface Best {
@@ -70,6 +71,40 @@ export function loadBattle(): Suspended | null {
   return s?.state?.units && s.ref ? s : null;
 }
 export const storeBattle = (s: Suspended | null) => write(BATTLE, s);
+
+/** Progress in a shape that travels between releases and devices as a file. */
+export interface Pack {
+  v: number;
+  save: Save;
+  battle: Suspended | null;
+}
+
+/** Serialise progress for a file: sealed, so the contents read as noise. */
+export function packSave(s: Save): string {
+  return seal(JSON.stringify({ v: 1, save: s, battle: loadBattle() } satisfies Pack));
+}
+
+/** Read a file written by packSave — or a plain JSON save. Null if anything is off. */
+export function unpackSave(text: string): { save: Save; battle: Suspended | null } | null {
+  const raw = open(text) ?? (text.trimStart().startsWith('{') ? text : null);
+  if (raw == null) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!data || typeof data !== 'object') return null;
+  const box = data as Partial<Pack> & Partial<Save>;
+  // A pack carries { save, battle }; a bare Save still has its own best/perks.
+  const s = (box.save ?? box) as Partial<Save>;
+  if (!('best' in s || 'perks' in s || 'duel' in s)) return null;
+  const b = box.battle as Suspended | null | undefined;
+  return {
+    save: { ...BLANK, ...s, perks: { ...NO_PERKS, ...s.perks } },
+    battle: b?.state?.units && b.ref ? b : null,
+  };
+}
 
 export const total = (s: Save) => Object.values(s.best).reduce((n, b) => n + b.score, 0);
 export const wins = (s: Save) => MISSIONS.filter((_, i) => s.best[i]).length;
