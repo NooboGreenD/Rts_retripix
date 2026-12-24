@@ -11,7 +11,7 @@
     "build:standalone": "npm run build:web && node scripts/sync-standalone.mjs",
     "start:desktop": "npm run build:standalone && electron .",
     "dist": "npm run build:standalone && electron-builder --publish never",
-    "dist:win": "npm run build:standalone && electron-builder --win nsis portable --publish never",
+    "dist:win": "npm run build:standalone && electron-builder --win nsis portable --x64 --ia32 --publish never",
     "dist:mac": "npm run build:standalone && electron-builder --mac dmg zip --publish never",
     "dist:linux": "npm run build:standalone && electron-builder --linux AppImage deb --publish never",
     "typecheck": "tsc --noEmit",
