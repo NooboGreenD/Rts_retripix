@@ -97,15 +97,18 @@ jobs:
 
             | Файл | Назначение |
             |---|---|
+            | `Malaya-Voda-1.0.0-win.exe` | Установщик, универсальный (x64 + x86) |
+            | `Malaya-Voda-1.0.0-win-portable.exe` | Portable, универсальный (x64 + x86) |
             | `Malaya-Voda-1.0.0-win-x64.exe` | Установщик, 64-бит (x64) |
             | `Malaya-Voda-1.0.0-win-ia32.exe` | Установщик, 32-бит (x86) |
             | `Malaya-Voda-1.0.0-win-x64-portable.exe` | Portable, 64-бит (x64) |
             | `Malaya-Voda-1.0.0-win-ia32-portable.exe` | Portable, 32-бит (x86) |
 
             Установщик ставит игру в выбранную папку и создаёт ярлыки;
-            portable запускается без установки. Для обычного ПК берите x64.
+            portable запускается без установки. Если не уверены в
+            архитектуре системы — берите универсальный `win.exe`.
 
             ### Другие ОС
 
             - macOS: `.dmg` и `.zip` (x64 и arm64)
-            - Linux: `.AppImage` и `.deb` (x64)
+            - Linux: `.AppImage` (x86_64) и `.deb` (amd64)
