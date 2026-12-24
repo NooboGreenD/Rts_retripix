@@ -16,4 +16,9 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+  server: {
+    // The hosted preview proxies through *.e2b.app; Vite's host check
+    // would answer 403 to it otherwise. Only affects the dev server.
+    allowedHosts: [".e2b.app"],
+  },
 });
