@@ -5,7 +5,7 @@ import { getLang, num, t, tr } from '../i18n';
 import { Icon, Plate } from './bits';
 import { missionOf } from './refs';
 import { total, wins, type Save, type Suspended } from './save';
-import { TitleScene } from './title';
+import { TitleScene } from './title-scene';
 
 interface Props {
   save: Save;

@@ -33,6 +33,8 @@ jobs:
 
       - run: npm ci
 
+      - run: npm run verify:case
+
       - name: Build and publish binaries to win-build branch
         shell: bash
         run: |
