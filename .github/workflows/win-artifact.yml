@@ -8,7 +8,8 @@ name: Windows standalone artifact
 on:
   push:
     branches:
-      - "arena/1ecbf551-rts-retripix"
+      - main
+      - "arena/*"
   workflow_dispatch:
 
 permissions:

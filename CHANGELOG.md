@@ -10,3 +10,6 @@
   сохранение боя.
 - Веб-версия для GitHub Pages и standalone-версия для ПК на Electron
   (Windows, macOS, Linux).
+- Windows-сборка проверена в CI: исправлена коллизия регистра файлов
+  `title.ts`/`Title.tsx` (падала на Windows), установщик и portable
+  получили разные имена файлов, добавлена проверка `npm run verify:case`.
