@@ -8,7 +8,7 @@ import { ChartScreen } from './ui/ChartScreen';
 import type { Tally } from './ui/Debrief';
 import { Help } from './ui/Help';
 import { missionOf } from './ui/refs';
-import { load, loadBattle, medals, reached, store, storeBattle, type Ref, type Save, type Suspended } from './ui/save';
+import { load, loadBattle, medals, reached, store, storeBattle, unpackSave, type Ref, type Save, type Suspended } from './ui/save';
 import { SkirmishScreen } from './ui/SkirmishScreen';
 import { Title } from './ui/Title';
 import { Workshop } from './ui/Workshop';
@@ -73,6 +73,19 @@ export default function App() {
     setSuspended(s);
   }, []);
 
+  /** Replace the local progress with the contents of a save file. */
+  const adopt = useCallback(
+    (text: string) => {
+      const pack = unpackSave(text);
+      if (!pack) return false;
+      setSave(pack.save);
+      setIndex(reached(pack.save));
+      suspend(pack.battle);
+      return true;
+    },
+    [suspend],
+  );
+
   const begin = (ref: Ref, saved?: Suspended) => {
     if (!saved) suspend(null);
     if (ref.kind === 'mission') setIndex(ref.index);
@@ -116,6 +129,7 @@ export default function App() {
           onHelp={() => setSheet('help')}
           onToggle={toggle}
           onLang={() => patch({ lang: save.lang === 'ru' ? 'en' : 'ru' })}
+          onLoad={adopt}
         />
       )}
       {screen === 'chart' && <ChartScreen save={save} start={index} onBack={title} onWorkshop={() => setSheet('workshop')} onGrade={(grade) => patch({ grade })} onBegin={(i) => begin({ kind: 'mission', index: i })} />}

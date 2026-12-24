@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MISSIONS } from '../game/missions';
 import { clock } from '../game/util';
 import { getLang, num, t, tr } from '../i18n';
 import { Icon, Plate } from './bits';
 import { missionOf } from './refs';
-import { total, wins, type Save, type Suspended } from './save';
+import { packSave, total, wins, type Save, type Suspended } from './save';
 import { TitleScene } from './title-scene';
 
 interface Props {
@@ -17,6 +17,8 @@ interface Props {
   onHelp: () => void;
   onToggle: (k: 'sound' | 'music') => void;
   onLang: () => void;
+  /** Adopt the contents of a save file; false when the file does not fit. */
+  onLoad: (text: string) => boolean;
 }
 
 /** Fetch this very page and hand it over as a file. */
@@ -28,9 +30,39 @@ async function download() {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-export function Title({ save, suspended, calm, onResume, onCampaign, onSkirmish, onHelp, onToggle, onLang }: Props) {
+export function Title({ save, suspended, calm, onResume, onCampaign, onSkirmish, onHelp, onToggle, onLang, onLoad }: Props) {
   const host = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [note, setNote] = useState('');
+  const noteTimer = useRef(0);
+  useEffect(() => () => clearTimeout(noteTimer.current), []);
+  const flash = (s: string) => {
+    setNote(s);
+    clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(() => setNote(''), 2800);
+  };
+  const saveToFile = () => {
+    const url = URL.createObjectURL(new Blob([packSave(save)], { type: 'application/octet-stream' }));
+    const day = new Date().toISOString().slice(0, 10);
+    const a = Object.assign(document.createElement('a'), { href: url, download: `malaya-voda-save-${day}.mvsave` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    flash(t('fileSaved'));
+  };
+  const loadFromFile = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.mvsave,.json,.txt,text/plain,application/json';
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      void file.text().then(
+        (text) => flash(onLoad(text) ? t('fileLoaded') : t('fileBad')),
+        () => flash(t('fileBad')),
+      );
+    };
+    input.click();
+  };
   const lang = getLang();
   useEffect(() => {
     const s = new TitleScene(canvas.current!, host.current!, calm, lang === 'ru' ? ['МАЛАЯ', 'ВОДА'] : ['LOW', 'WATER']);
@@ -62,11 +94,16 @@ export function Title({ save, suspended, calm, onResume, onCampaign, onSkirmish,
             </Plate>
           </div>
           {won > 0 && <p className="num text-foam short:hidden">{t('progress', won, MISSIONS.length, num(total(save)))}</p>}
+          {note && (
+            <p className="num text-foam" role="status">
+              {note}
+            </p>
+          )}
           <div className="flex flex-wrap gap-[calc(var(--u)*3)]">
             <Plate className="flex-[1_0_9rem]" onClick={onHelp}>
               {t('howto')}
             </Plate>
-            <div className="flex flex-[1_0_auto] gap-[calc(var(--u)*3)] [&>*]:min-w-[calc(var(--u)*22)] [&>*]:flex-1 [&>*]:px-0">
+            <div className="flex flex-[1_0_auto] flex-wrap gap-[calc(var(--u)*3)] [&>*]:min-w-[calc(var(--u)*22)] [&>*]:flex-1 [&>*]:px-0">
               <Plate aria-label={t(save.sound ? 'soundOff' : 'soundOn')} title={t(save.sound ? 'soundOff' : 'soundOn')} onClick={() => onToggle('sound')}>
                 <Icon name={save.sound ? 'sound' : 'mute'} />
               </Plate>
@@ -75,6 +112,12 @@ export function Title({ save, suspended, calm, onResume, onCampaign, onSkirmish,
               </Plate>
               <Plate lang={lang === 'ru' ? 'en' : 'ru'} aria-label={lang === 'ru' ? 'English' : 'Русский'} title={lang === 'ru' ? 'English' : 'Русский'} onClick={onLang}>
                 {lang === 'ru' ? 'EN' : 'РУ'}
+              </Plate>
+              <Plate aria-label={t('saveFile')} title={t('saveFile')} onClick={saveToFile}>
+                <Icon name="save" />
+              </Plate>
+              <Plate aria-label={t('loadFile')} title={t('loadFile')} onClick={loadFromFile}>
+                <Icon name="up" />
               </Plate>
               {location.protocol.startsWith('http') && (
                 <Plate aria-label={t('download')} title={t('download')} onClick={() => void download().catch(() => {})}>
