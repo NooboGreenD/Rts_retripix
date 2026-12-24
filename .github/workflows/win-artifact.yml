@@ -1,0 +1,61 @@
+name: Windows standalone artifact
+
+# Builds the Windows standalone edition (NSIS installer + portable exe)
+# and publishes the binaries to the `win-build` branch, split into parts
+# under the GitHub file size limit. The branch is force-refreshed on every
+# run, so it always holds the newest build of the pushed commit.
+
+on:
+  push:
+    branches:
+      - "arena/1ecbf551-rts-retripix"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+jobs:
+  windows:
+    name: Build Windows standalone
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run dist:win
+
+      - name: Publish binaries to win-build branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "Built artifacts:"
+          ls -la release/
+
+          stage="$(mktemp -d)"
+          for file in release/*.exe; do
+            base="$(basename "$file")"
+            # GitHub rejects files over 100 MB; ship them in 90 MB parts.
+            split -b 90m "$file" "$stage/${base}.part."
+          done
+
+          cd "$stage"
+          git init -q -b win-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git add -A
+          git commit -q -m "Windows build of ${GITHUB_SHA}"
+          git push -q -f origin win-build
+          echo "Published to win-build branch:"
+          git ls-tree -r HEAD --name-only
