@@ -1,0 +1,45 @@
+{
+  "name": "malaya-voda",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base ./ --outDir dist --emptyOutDir",
+    "preview": "vite preview",
+    "build:web": "vite build --base ./ --outDir dist --emptyOutDir",
+    "build:standalone": "npm run build:web && node scripts/sync-standalone.mjs",
+    "start:desktop": "npm run build:standalone && electron .",
+    "dist": "npm run build:standalone && electron-builder --publish never",
+    "dist:win": "npm run build:standalone && electron-builder --win nsis portable --publish never",
+    "dist:mac": "npm run build:standalone && electron-builder --mac dmg zip --publish never",
+    "dist:linux": "npm run build:standalone && electron-builder --linux AppImage deb --publish never",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm run build:web && node scripts/verify-dist.mjs"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwind-merge": "3.4.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.1",
+    "electron": "^41.7.1",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "4.1.17",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vite-plugin-singlefile": "2.3.0"
+  },
+  "description": "Пиксельная тактика в реальном времени на приливных отмелях: кампания, свободный бой, осада и мастерская.",
+  "license": "MIT",
+  "author": "Malaya Voda contributors",
+  "homepage": "https://github.com/USERNAME/malaya-voda#readme",
+  "main": "desktop/main.cjs",
+  "desktopName": "malaya-voda"
+}

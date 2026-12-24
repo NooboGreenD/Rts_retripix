@@ -1,0 +1,567 @@
+@import "tailwindcss";
+@source not "../malaya-voda.html";
+
+@font-face {
+  font-family: "Jersey 10";
+  src: url("./assets/fonts/jersey-10.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "DotGothic16";
+  src: url("./assets/fonts/dotgothic16.woff2") format("woff2");
+  font-display: block;
+}
+
+/* Cyrillic drawn for this game, on the same grids as the two fonts above. */
+@font-face {
+  font-family: "Low Water Signs";
+  src: url("./assets/fonts/lw-signs-cyr.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Low Water Notes";
+  src: url("./assets/fonts/lw-notes-ru.woff2") format("woff2");
+  font-display: block;
+}
+
+/* Phones held sideways have very little height to spend. */
+@custom-variant short (@media (max-height: 480px));
+
+@theme {
+  --font-ui: "Jersey 10", "Low Water Signs", "Arial Narrow", sans-serif;
+  --font-copy: "DotGothic16", ui-monospace, monospace;
+  --color-ink: #17131d;
+  --color-tar: #2c2329;
+  --color-plank: #3a2f35;
+  --color-rail: #54464a;
+  --color-enamel: #eee4c6;
+  --color-chip: #c9ba92;
+  --color-oil: #f3be40;
+  --color-oildark: #b87420;
+  --color-hint: #8a4d12;
+  --color-crim: #b82c50;
+  --color-rose: #f08a94;
+  --color-sea: #254a5a;
+  --color-shoal: #4a807f;
+  --color-foam: #b3cdb8;
+  --color-leaf: #a9c86a;
+  --color-paper: #dfcb94;
+}
+
+/* One interface pixel. Every border, gap and glyph sits on this grid. */
+:root {
+  --u: 2px;
+}
+@media (min-width: 1800px) and (min-height: 960px) {
+  :root {
+    --u: 3px;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--color-ink);
+  color: var(--color-enamel);
+  font-family: var(--font-ui);
+  /* 18.67px: one font pixel is exactly one screen pixel. */
+  font-size: calc(var(--u) * 9.3333);
+  line-height: 1;
+  overscroll-behavior: none;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+canvas,
+.px {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+::selection {
+  background: var(--color-oil);
+  color: var(--color-ink);
+}
+
+@layer components {
+  /* Long reading text. The font is drawn on a 16px grid. */
+  .copy {
+    font-family: var(--font-copy);
+    font-size: calc(var(--u) * 8);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  :lang(ru) .copy {
+    font-family: "Low Water Notes", var(--font-copy);
+    line-height: 1.4;
+  }
+  .big {
+    font-size: calc(var(--u) * 18.6667);
+    line-height: 0.9;
+    text-wrap: balance;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Notched corners, one pixel in. */
+  .notch {
+    clip-path: polygon(
+      var(--u) 0,
+      calc(100% - var(--u)) 0,
+      calc(100% - var(--u)) var(--u),
+      100% var(--u),
+      100% calc(100% - var(--u)),
+      calc(100% - var(--u)) calc(100% - var(--u)),
+      calc(100% - var(--u)) 100%,
+      var(--u) 100%,
+      var(--u) calc(100% - var(--u)),
+      0 calc(100% - var(--u)),
+      0 var(--u),
+      var(--u) var(--u)
+    );
+  }
+
+  /* Square button, never smaller than a fingertip. */
+  .hit {
+    width: calc(var(--u) * 22);
+    height: calc(var(--u) * 22);
+  }
+
+  /* Enamel sign: the only thing in the game that can be pressed. */
+  .plate {
+    --face: var(--color-enamel);
+    --lip: var(--color-chip);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 4);
+    min-height: calc(var(--u) * 22);
+    padding: 0 calc(var(--u) * 7);
+    background: var(--face);
+    color: var(--color-ink);
+    box-shadow:
+      inset 0 0 0 var(--u) var(--color-ink),
+      inset 0 calc(var(--u) * -3) 0 0 var(--lip);
+    white-space: nowrap;
+  }
+  .plate.oil {
+    --face: var(--color-oil);
+    --lip: var(--color-oildark);
+  }
+  .plate.on {
+    --face: var(--color-oil);
+    --lip: var(--color-oildark);
+  }
+  .plate.quiet {
+    --face: var(--color-rail);
+    --lip: var(--color-plank);
+    color: var(--color-enamel);
+  }
+  @media (hover: hover) {
+    .plate:not(:disabled):hover {
+      --face: #fffbe9;
+    }
+    .plate.oil:not(:disabled):hover,
+    .plate.on:not(:disabled):hover {
+      --face: #ffd765;
+    }
+    .plate.quiet:not(:disabled):hover {
+      --face: #67575b;
+    }
+  }
+  .plate:not(:disabled):active {
+    box-shadow:
+      inset 0 0 0 var(--u) var(--color-ink),
+      inset 0 calc(var(--u) * 3) 0 0 var(--lip);
+    padding-top: calc(var(--u) * 2);
+  }
+  .plate:focus-visible {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 var(--u) var(--color-ink),
+      inset 0 0 0 calc(var(--u) * 2) var(--face),
+      inset 0 0 0 calc(var(--u) * 3) var(--color-ink);
+  }
+  .plate:disabled {
+    --face: #8d826d;
+    --lip: #776c5a;
+    color: #3c343a;
+    cursor: default;
+  }
+
+  /* Tarred boards behind the instruments. */
+  .boards {
+    background-color: var(--color-tar);
+    background-image: linear-gradient(to bottom, var(--color-ink) var(--u), var(--color-plank) var(--u), var(--color-plank) calc(var(--u) * 2), transparent calc(var(--u) * 2));
+    background-size: 100% calc(var(--u) * 17);
+  }
+
+  /* Chart paper with the black and white scale printed round a sea chart. */
+  .sheet {
+    --t: calc(var(--u) * 3);
+    --s: calc(var(--u) * 12);
+    position: relative;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow:
+      0 0 0 var(--u) var(--color-ink),
+      inset 0 0 0 var(--t) var(--color-paper);
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: var(--u);
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, var(--color-ink) 0 var(--s), transparent 0 calc(var(--s) * 2)) top / 100% var(--t) no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 var(--s), var(--color-ink) 0 calc(var(--s) * 2)) bottom / 100% var(--t) no-repeat,
+      repeating-linear-gradient(0deg, var(--color-ink) 0 var(--s), transparent 0 calc(var(--s) * 2)) left / var(--t) 100% no-repeat,
+      repeating-linear-gradient(0deg, transparent 0 var(--s), var(--color-ink) 0 calc(var(--s) * 2)) right / var(--t) 100% no-repeat;
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+  .sheet::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--u) * 4);
+    pointer-events: none;
+    box-shadow: inset 0 0 0 var(--u) var(--color-ink);
+  }
+
+  /* Captions laid over the battlefield. */
+  .caption {
+    background: var(--color-ink);
+    color: var(--color-enamel);
+    padding: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 3);
+    line-height: 1;
+  }
+
+  .scroll {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-rail) transparent;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ---------------------------------------------------------------- battle */
+
+.battle {
+  display: grid;
+  height: 100dvh;
+  grid-template-columns: minmax(0, 1fr) calc(var(--u) * 104);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top side"
+    "field side"
+    "cmd side";
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.battle .top {
+  grid-area: top;
+}
+.battle .field {
+  grid-area: field;
+  touch-action: none;
+}
+.battle .cmd {
+  grid-area: cmd;
+}
+.battle .side {
+  grid-area: side;
+}
+.battle .orders {
+  display: flex;
+  gap: calc(var(--u) * 2);
+}
+.battle .order {
+  padding: 0 calc(var(--u) * 5);
+}
+.battle .tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: calc(var(--u) * 2);
+}
+.battle .tab {
+  min-height: calc(var(--u) * 19);
+  padding: 0;
+}
+.battle .yard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 2);
+}
+.battle .slip {
+  height: calc(var(--u) * 35);
+}
+/* Unit art keeps clear of the name below it. */
+.battle .slip-art {
+  top: calc(var(--u) * 1);
+  bottom: calc(var(--u) * 9);
+}
+.battle .slip-cost {
+  top: calc(var(--u) * 3);
+  right: calc(var(--u) * 3);
+}
+/* A one-pixel enamel edge keeps lettering clear of the art behind it. */
+.battle .slip-cost,
+.battle .slip .key,
+.battle .slip-name {
+  text-shadow:
+    var(--u) 0 var(--face),
+    calc(var(--u) * -1) 0 var(--face),
+    0 var(--u) var(--face),
+    0 calc(var(--u) * -1) var(--face),
+    var(--u) var(--u) var(--face),
+    calc(var(--u) * -1) var(--u) var(--face),
+    var(--u) calc(var(--u) * -1) var(--face),
+    calc(var(--u) * -1) calc(var(--u) * -1) var(--face);
+}
+.battle .slip-count {
+  bottom: calc(var(--u) * 11);
+  right: calc(var(--u) * 2);
+}
+.battle .mini {
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 84);
+}
+.battle .staff {
+  width: calc(var(--u) * 17);
+  height: calc(var(--u) * 84);
+}
+.key {
+  display: none;
+}
+@media (pointer: coarse) {
+  .touch-hide {
+    display: none !important;
+  }
+}
+/* Compact battle layouts share the right-hand column with the minimap. */
+.battle .train {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .key {
+    display: inline;
+  }
+  .touch-only {
+    display: none !important;
+  }
+}
+
+@media (max-height: 745px) {
+  .battle .card {
+    display: none;
+  }
+}
+
+/* Phones held upright: instruments move under the thumbs. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .battle .tight-hide {
+    display: none;
+  }
+  .battle {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "top"
+      "field"
+      "cmd"
+      "side";
+  }
+  .battle .side {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: calc(var(--u) * 3);
+  }
+  .battle .cmd {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .battle .orders {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--u);
+  }
+  .battle .order {
+    flex-direction: column;
+    gap: calc(var(--u) * 1.5);
+    padding: calc(var(--u) * 2) 0 calc(var(--u) * 3);
+    min-height: 48px;
+  }
+  .battle .train {
+    flex: 1;
+    gap: calc(var(--u) * 2);
+  }
+  .battle .yard {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--u);
+  }
+  .battle .slip {
+    height: calc(var(--u) * 27);
+  }
+  .battle .slip-name {
+    display: none;
+  }
+  .battle .slip-art {
+    top: calc(var(--u) * -4);
+    bottom: calc(var(--u) * 7);
+  }
+  .battle .slip-cost {
+    top: auto;
+    bottom: calc(var(--u) * 3);
+  }
+  .battle .slip-count {
+    top: calc(var(--u) * 2);
+    bottom: auto;
+  }
+  .battle .mini {
+    width: calc(var(--u) * 64);
+    height: calc(var(--u) * 64);
+  }
+  .battle .staff {
+    height: calc(var(--u) * 60);
+  }
+  .battle .wide-only {
+    display: none;
+  }
+}
+
+/* Phones held sideways: orders on the left thumb, yard on the right. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .battle {
+    grid-template-columns: auto minmax(0, 1fr) calc(var(--u) * 78);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "top top side"
+      "cmd field side";
+  }
+  .battle .cmd {
+    padding: calc(var(--u) * 2);
+  }
+  .battle .picked {
+    display: none;
+  }
+  .battle .orders {
+    flex-direction: column;
+    height: 100%;
+    gap: var(--u);
+  }
+  .battle .order {
+    flex: 1;
+    flex-direction: column;
+    gap: calc(var(--u) * 1);
+    padding: var(--u) calc(var(--u) * 3) calc(var(--u) * 2);
+    min-height: 40px;
+    min-width: 58px;
+  }
+  .battle .side {
+    padding: calc(var(--u) * 3);
+    gap: calc(var(--u) * 3);
+    align-items: center;
+  }
+  .battle .train {
+    width: 100%;
+    gap: calc(var(--u) * 2);
+  }
+  .battle .tab {
+    min-height: calc(var(--u) * 18);
+  }
+  .battle .yard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--u);
+  }
+  .battle .slip {
+    height: calc(var(--u) * 27);
+  }
+  .battle .slip-name {
+    display: none;
+  }
+  .battle .slip-art {
+    top: calc(var(--u) * -4);
+    bottom: calc(var(--u) * 7);
+  }
+  .battle .slip-cost {
+    top: auto;
+    bottom: calc(var(--u) * 3);
+  }
+  .battle .slip-count {
+    top: calc(var(--u) * 2);
+    bottom: auto;
+  }
+  .battle .mini {
+    width: calc(var(--u) * 48);
+    height: calc(var(--u) * 48);
+  }
+  .battle .staff {
+    height: calc(var(--u) * 60);
+  }
+  .battle .wide-only {
+    display: none;
+  }
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(3) rotate(-14deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.9) rotate(-7deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-7deg);
+  }
+}
+.stamp {
+  animation: stamp 0.32s steps(5) both;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.blink {
+  animation: blink 0.9s steps(2) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp,
+  .blink {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------ option rows */
+
+.choice {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: calc(var(--u) * 2);
+}
+.choice .plate {
+  min-width: 0;
+  padding-inline: calc(var(--u) * 2);
+}
+@media (max-width: 520px) {
+  .choice.four {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+}

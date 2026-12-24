@@ -1,0 +1,59 @@
+appId: ru.malaya-voda.game
+productName: Малая вода
+copyright: Copyright © 2026 Malaya Voda contributors
+directories:
+  output: release
+  buildResources: desktop
+files:
+  - package.json
+  - dist/index.html
+  - desktop/main.cjs
+  - desktop/preload.cjs
+  - desktop/icons/**
+  - '!**/.DS_Store'
+asar: true
+
+win:
+  icon: desktop/icons/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  artifactName: Malaya-Voda-${version}-win-${arch}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Малая вода
+
+mac:
+  icon: desktop/icons/icon.icns
+  category: public.app-category.games
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+  artifactName: Malaya-Voda-${version}-mac-${arch}.${ext}
+
+linux:
+  icon: desktop/icons/icon.png
+  category: Game
+  maintainer: "Malaya Voda contributors"
+  vendor: "Malaya Voda contributors"
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  artifactName: Malaya-Voda-${version}-linux-${arch}.${ext}
