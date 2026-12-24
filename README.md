@@ -38,6 +38,11 @@ npm run dist:linux      # Linux: AppImage и .deb
 запускается по тегу `v*` (см. `.github/workflows/desktop.yml`) и прикрепляется
 к GitHub Release.
 
+Windows-версия также собирается при каждом push в `main` или ветку `arena/*`
+(`.github/workflows/win-artifact.yml`) и публикуется в ветку `win-build`
+вместе с `build.log`; exe разрезаны на части по 90 МБ из-за лимита GitHub
+на размер файла.
+
 Однострочный офлайн-вариант без установщика — `malaya-voda.html` в корне
 репозитория. Он генерируется командой `npm run build:standalone` и открывается
 двойным щелчком.
@@ -48,7 +53,8 @@ npm run dist:linux      # Linux: AppImage и .deb
 npm install
 npm run dev          # локальный сервер
 npm run typecheck    # проверка TypeScript
-npm run verify       # typecheck + сборка веба + проверка dist
+npm run verify:case  # регистр импортов и имён (ловит баги Windows-сборки)
+npm run verify       # typecheck + verify:case + сборка веба + проверка dist
 ```
 
 ## Управление

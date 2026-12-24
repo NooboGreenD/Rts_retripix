@@ -30,6 +30,11 @@ nsis:
   createStartMenuShortcut: true
   shortcutName: Малая вода
 
+# win.artifactName alone would give the installer and the portable build
+# the same file name, so the portable exe would overwrite the installer.
+portable:
+  artifactName: Malaya-Voda-${version}-win-${arch}-portable.${ext}
+
 mac:
   icon: desktop/icons/icon.icns
   category: public.app-category.games

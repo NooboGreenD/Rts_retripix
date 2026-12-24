@@ -15,7 +15,8 @@
     "dist:mac": "npm run build:standalone && electron-builder --mac dmg zip --publish never",
     "dist:linux": "npm run build:standalone && electron-builder --linux AppImage deb --publish never",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm run build:web && node scripts/verify-dist.mjs"
+    "verify:case": "node scripts/verify-case.mjs",
+    "verify": "npm run typecheck && npm run verify:case && npm run build:web && node scripts/verify-dist.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

@@ -1,0 +1,79 @@
+name: Windows standalone artifact
+
+# Builds the Windows standalone edition (NSIS installer + portable exe)
+# and publishes the binaries to the `win-build` branch, split into parts
+# under the GitHub file size limit. The branch is force-refreshed on every
+# run, so it always holds the newest build of the pushed commit.
+
+on:
+  push:
+    branches:
+      - main
+      - "arena/*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+jobs:
+  windows:
+    name: Build Windows standalone
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run verify:case
+
+      - name: Build and publish binaries to win-build branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$(mktemp -d)"
+
+          # Build with a full log; on failure the log still reaches the
+          # win-build branch so it can be inspected from outside CI.
+          status=0
+          npm run dist:win 2>&1 | tee "$stage/build.log" || status=$?
+
+          if [ "$status" -eq 0 ]; then
+            echo "Built artifacts:"
+            ls -la release/
+            shopt -s nullglob
+            exes=(release/*.exe)
+            if [ "${#exes[@]}" -eq 0 ]; then
+              echo "No .exe artifacts were produced." >&2
+              status=1
+            else
+              for file in "${exes[@]}"; do
+                base="$(basename "$file")"
+                # GitHub rejects files over 100 MB; ship them in 90 MB parts.
+                split -b 90m "$file" "$stage/${base}.part."
+              done
+            fi
+          else
+            echo "Build failed with exit code $status; publishing log only." >&2
+          fi
+
+          cd "$stage"
+          git init -q -b win-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git add -A
+          git commit -q -m "Windows build of ${GITHUB_SHA} (exit ${status})"
+          git push -q -f origin win-build
+          echo "Published to win-build branch:"
+          git ls-tree -r HEAD --name-only
+          exit "$status"
