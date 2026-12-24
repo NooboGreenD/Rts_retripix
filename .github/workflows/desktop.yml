@@ -77,13 +77,19 @@ jobs:
   release:
     name: Publish release assets
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Publish whichever platforms succeeded: the hosted macOS arm64 pool has
+    # been cancelling queued jobs after ~15 minutes for capacity reasons
+    # (actions/runner-images#15291), and a missing dmg must not block the
+    # Windows and Linux downloads. A fully cancelled run still publishes
+    # nothing; download-artifact errors when no platform produced files.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
+          if-no-files-found: error
       - uses: softprops/action-gh-release@v2
         with:
           files: release-assets/*
