@@ -121,4 +121,7 @@ if __name__ == "__main__":
     write_ico()
     write_icns()
     write_png(512)
+    # Plain icon.png is what electron-builder's linux.icon expects; without it
+    # the Linux build crashes while resolving desktop-entry icons.
+    (OUT / "icon.png").write_bytes(make(512))
     print("icons written to", OUT)

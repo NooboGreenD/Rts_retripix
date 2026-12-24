@@ -36,7 +36,33 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify:case
-      - run: npm run ${{ matrix.script }}
+
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run ${{ matrix.script }} 2>&1 | tee build.log
+
+      # Job logs live on a host this repository's tooling cannot fetch, so
+      # surface the tail of a failed build as a check annotation and in the
+      # step summary where it is readable through the API and the UI.
+      - name: Report build failure
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f build.log ]; then
+            {
+              echo "### Build failed (${{ matrix.label }})"
+              echo '```'
+              tail -n 60 build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            msg=$(tail -c 6000 build.log | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%s", sep, $0; sep="%0A"}')
+            echo "::error title=Build failed ${{ matrix.label }}::${msg}"
+          else
+            echo "::error title=Build failed ${{ matrix.label }}::failed before any build log was captured"
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: malaya-voda-${{ matrix.label }}
